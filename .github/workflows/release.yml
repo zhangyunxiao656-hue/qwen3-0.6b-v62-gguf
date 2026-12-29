@@ -1,0 +1,22 @@
+name: Publish GGUF release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: model-parts
+      - name: Reassemble and verify
+        run: |
+          cat parts/part-* > qwen3-0.6b-v62-Q4_K_M.gguf
+          ls -lh qwen3-0.6b-v62-Q4_K_M.gguf
+          echo "140fab90cf9da6e3dd79f9952e8d5be828a572200a2d9dc81531de96a50b0b51  qwen3-0.6b-v62-Q4_K_M.gguf" | sha256sum -c -
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v6.2 qwen3-0.6b-v62-Q4_K_M.gguf --repo "$GITHUB_REPOSITORY" --title "Qwen3-0.6B v6.2 Q4_K_M GGUF" --notes "Q4_K_M quantized GGUF model file: qwen3-0.6b-v62-Q4_K_M.gguf (378.3 MB). SHA256: 140fab90cf9da6e3dd79f9952e8d5be828a572200a2d9dc81531de96a50b0b51. Load with a GGUF-compatible runtime such as llama.cpp."
